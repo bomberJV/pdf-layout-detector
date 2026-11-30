@@ -1,0 +1,14 @@
+<annotation>
+  <folder>.</folder>
+  <filename>no-table-page.png</filename>
+  <path>no-table-page.png</path>
+  <source>
+    <database>Synthetic</database>
+  </source>
+  <size>
+    <width>850</width>
+    <height>1100</height>
+    <depth>3</depth>
+  </size>
+  <segmented>0</segmented>
+</annotation>

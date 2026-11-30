@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      checkpoint:
+        description: "Checkpoint path for the demo job (use a made-up name to test the failure path)"
+        required: false
+        default: "weights/table-detector.pth"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      has_weights: ${{ steps.weights.outputs.present }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the release check reads the whole history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install (CPU)
+        run: |
+          python -m pip install -r requirements-torch-cpu.txt
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+      - name: Tests
+        run: python -m pytest -q
+      - name: Release check
+        run: python scripts/check_release.py
+      - name: Look for committed weights
+        id: weights
+        run: |
+          if [ -f weights/table-detector.pth ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; fi
+
+  demo:
+    needs: test
+    # Runs once weights are committed, or on demand.
+    if: github.event_name == 'workflow_dispatch' || needs.test.outputs.has_weights == 'true'
+    runs-on: ubuntu-latest
+    env:
+      CHECKPOINT: ${{ inputs.checkpoint || 'weights/table-detector.pth' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install (CPU)
+        run: |
+          python -m pip install -r requirements-torch-cpu.txt
+          python -m pip install -r requirements.txt
+      - name: Render the synthetic sample PDFs
+        run: python render_pdf.py samples --output-dir out/pages
+      - name: Detect tables
+        run: python inference.py --input out/pages --checkpoint "$CHECKPOINT" --output-dir out
+      - name: Compare with ground truth
+        run: python evaluate.py --predictions out --ground-truth samples --report out/evaluation.json --overlay
+      - name: Upload named outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-output
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            out/table-page.pred.png
+            out/table-page.compare.png
+            out/table-page.predictions.json
+            out/no-table-page.pred.png
+            out/no-table-page.predictions.json
+            out/evaluation.json

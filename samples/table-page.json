@@ -1,0 +1,39 @@
+{
+  "file": "table-page.pdf",
+  "page_size_pt": [
+    612.0,
+    792.0
+  ],
+  "coordinates": "PDF points, origin at top-left, y increases downward",
+  "tables_pt": [
+    [
+      53.1,
+      154.5,
+      464.13,
+      266.15
+    ]
+  ],
+  "table_styles": [
+    "booktabs"
+  ],
+  "fictional": true,
+  "generator": {
+    "name": "make_samples.py",
+    "version": 1,
+    "seed": 300001
+  },
+  "image": "table-page.png",
+  "image_size": [
+    850,
+    1100
+  ],
+  "render_dpi": 100,
+  "tables_px": [
+    [
+      73.8,
+      214.6,
+      644.6,
+      369.7
+    ]
+  ]
+}

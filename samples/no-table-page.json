@@ -1,0 +1,23 @@
+{
+  "file": "no-table-page.pdf",
+  "page_size_pt": [
+    612.0,
+    792.0
+  ],
+  "coordinates": "PDF points, origin at top-left, y increases downward",
+  "tables_pt": [],
+  "table_styles": [],
+  "fictional": true,
+  "generator": {
+    "name": "make_samples.py",
+    "version": 1,
+    "seed": 300002
+  },
+  "image": "no-table-page.png",
+  "image_size": [
+    850,
+    1100
+  ],
+  "render_dpi": 100,
+  "tables_px": []
+}
