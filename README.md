@@ -71,7 +71,7 @@ All sample content is invented: names, codes, dates and figures.
 | `samples/no-table-page.*` | A page with no table, for counting false positives |
 
 `python make_samples.py --split demo --output-dir samples --render` rebuilds
-these files byte for byte.
+these pages with the same drawing, pixels and boxes.
 
 ## Results
 

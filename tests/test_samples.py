@@ -1,4 +1,3 @@
-import hashlib
 import json
 import os
 
@@ -11,16 +10,33 @@ from conftest import ROOT
 SAMPLES = os.path.join(ROOT, "samples")
 
 
-def _sha(path):
-    with open(path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
+def _pdf_content(path):
+    from pypdf import PdfReader
+
+    reader = PdfReader(path)
+    return [page.get_contents().get_data() for page in reader.pages], dict(reader.metadata or {})
+
+
+def _pixels(path):
+    with Image.open(path) as im:
+        return im.mode, im.size, np.asarray(im).copy()
 
 
 def test_demo_pages_are_reproducible(tmp_path):
+    """Regenerating gives the same drawing, pixels and boxes.
+
+    Compressed bytes can differ between zlib builds, so PDFs are compared by
+    their decoded page content and PNGs by their pixels.
+    """
     assert make_samples.main(["--split", "demo", "--output-dir", str(tmp_path), "--render"]) == 0
     for name in ("table-page", "no-table-page"):
-        for ext in (".pdf", ".png", ".json", ".xml"):
-            assert _sha(tmp_path / f"{name}{ext}") == _sha(os.path.join(SAMPLES, name + ext)), name + ext
+        new, old = str(tmp_path / name), os.path.join(SAMPLES, name)
+        assert _pdf_content(new + ".pdf") == _pdf_content(old + ".pdf"), name
+        a, b = _pixels(new + ".png"), _pixels(old + ".png")
+        assert a[:2] == b[:2] and np.array_equal(a[2], b[2]), name
+        for ext in (".json", ".xml"):
+            with open(new + ext, "rb") as f1, open(old + ext, "rb") as f2:
+                assert f1.read() == f2.read(), name + ext
 
 
 def test_demo_truth_boxes_sit_on_the_table_rules():
