@@ -8,7 +8,7 @@
   The demo pages (seeds 300001-300002) were held out.
 - **Training run:** the `train` workflow, run [46371283548](https://github.com/bomberJV/pdf-layout-detector/actions/runs/46371283548),
   on commit `32d491d`. Best epoch 20 of 40.
-- **License:** MIT, the same as the code ([LICENSE](../LICENSE)).
+- **License:** Apache License 2.0, the same as the code ([LICENSE](../LICENSE)); keep the [NOTICE](../NOTICE) file with any copy. The training record is CC BY 4.0.
 
 This directory holds:
 
@@ -33,9 +33,9 @@ A checkpoint is published only with a documented source, license and checksum:
 - **Starting weights:** `--init scratch` uses no third-party weights. Any other
   `--init` downloads torchvision weights trained on ImageNet or COCO, whose
   terms must be recorded here before release.
-- **License:** MIT, the same as the code ([LICENSE](../LICENSE)), for a
-  checkpoint trained from scratch. A checkpoint started from third-party
-  weights also carries their terms, recorded here.
+- **License:** Apache License 2.0 for a checkpoint trained from scratch. A
+  checkpoint started from third-party weights also carries their terms,
+  recorded here.
 
 Checkpoints from the earlier private project are not used. Their training data
 is not cleared for release, and `inference.py` rejects their format.

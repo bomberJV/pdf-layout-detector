@@ -147,5 +147,8 @@ addresses, home-directory paths, tokens, archives and embedded metadata.
 
 ## License
 
-MIT, for the code, the sample pages and any checkpoint published in
-`weights/`. See [LICENSE](LICENSE).
+Created by Brandon Frank Han-Chween Huang ([brandonfhuang.com](https://brandonfhuang.com)).
+
+- **Code and model weights** (scripts, workflows, tests, tools and `weights/table-detector.pth`): [Apache License 2.0](LICENSE). Keep the [NOTICE](NOTICE) file with any copy or derivative.
+- **Writing, figures, sample pages and results** (this README, `samples/`, `docs/demo/`, `weights/table-detector.json`): [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Credit “Brandon Frank Han-Chween Huang” and link to https://brandonfhuang.com or this repository.
+- Earlier commits, up to `c2e849b`, were published under the MIT License, which still applies to copies taken from them.
