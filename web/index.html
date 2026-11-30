@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF layout detector</title>
+<meta name="description" content="A table detector trained only on synthetic pages, shown on pages it never saw: its real boxes, the true boxes and a score threshold you can move.">
+<style>
+:root{--bg:#101710;--panel:#1a2419;--ink:#edf0df;--muted:#a0b397;--lime:#daf57c;--line:#374a30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:48px 4vw 70px}a{color:inherit}
+.kicker{font:10px/1.7 ui-monospace,monospace;letter-spacing:1px;color:var(--muted)}
+h1{font-size:clamp(42px,6vw,78px);font-weight:450;line-height:1.04;letter-spacing:-3px;margin:14px 0 20px}h1 em{font:italic 1em Georgia,serif;color:var(--lime)}
+h2{font-size:28px;letter-spacing:-1px;font-weight:500}.intro{max-width:660px;color:var(--muted);margin:0 0 24px}
+footer{max-width:1440px;margin:auto;padding:30px 4vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted)}
+</style>
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<main id="main" class="tables-app">
+<!-- copy:hero -->
+<section class="tables-hero">
+<p class="kicker">DOCUMENT AI / TABLE DETECTION</p>
+<h1>Find the <em>tables.</em></h1>
+<p class="intro">A table detector trained only on pages it generated itself, shown here on pages it never saw.</p>
+<div class="tags"><span>Trained from scratch</span><span>Runs on a CPU</span><span>Held-out pages</span><span>Open source</span></div>
+</section>
+<!-- /copy:hero -->
+
+<section class="explorer" id="explore" aria-label="Recorded predictions">
+<figure class="page-stage">
+<div class="page-frame"><img id="page-img" alt="" width="850" height="1100"><svg id="page-boxes" aria-hidden="true"></svg></div>
+<figcaption class="page-meta" id="page-meta"></figcaption>
+</figure>
+<div class="side">
+<h2>Choose a page</h2>
+<div class="page-list" id="page-list" role="group" aria-label="Pages" data-base="./data/"></div>
+<label class="toggle"><input type="checkbox" id="show-truth"> Show the true boxes</label>
+<label class="control" for="threshold">Minimum score <output id="threshold-out" for="threshold">0.25</output></label>
+<input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.25">
+<div class="legend"><span><i></i>Model's box and score</span><span><i class="truth"></i>True table</span></div>
+<div class="stat" id="stat"></div>
+<p class="reading" id="reading" aria-live="polite">Loading the recorded results…</p>
+<p class="note">IoU is the overlap of two boxes divided by the area they cover together. A box counts as a match at 0.5 or more.</p>
+</div>
+</section>
+
+<section class="block" aria-labelledby="results-title">
+<p class="kicker">HELD-OUT TEST PAGES</p>
+<h2 id="results-title">How often it is right</h2>
+<div class="results-grid" id="result-stats"></div>
+<p class="note" id="result-note"></p>
+<table><thead><tr><th scope="col">TABLE STYLE</th><th scope="col">TABLES</th><th scope="col">FOUND</th></tr></thead><tbody id="style-rows"></tbody></table>
+</section>
+
+<section class="block" aria-labelledby="how-title">
+<p class="kicker">METHOD</p>
+<h2 id="how-title">How it works</h2>
+<ol class="steps">
+<li><span class="kicker">01</span><b>Generate</b>A script draws fictional pages with tables in five styles, and records where every table is.</li>
+<li><span class="kicker">02</span><b>Render</b>Each PDF page becomes a grayscale image at 100 DPI, the same way a document would be read.</li>
+<li><span class="kicker">03</span><b>Detect</b>An SSDLite network with a MobileNetV3 backbone, trained from scratch on 800 pages, draws a box and a score for each table.</li>
+<li><span class="kicker">04</span><b>Check</b>Every box is compared with the recorded table. Pages from training, validation and this test set never overlap.</li>
+</ol>
+</section>
+
+<section class="block" aria-labelledby="limits-title">
+<p class="kicker">LIMITS</p>
+<h2 id="limits-title">What it has not seen</h2>
+<p class="note">Every page here is synthetic and born digital. Scans, photographs, rotated pages and tables with no rules or shading have not been tested, so these numbers say nothing about real-world documents yet. It detects one kind of object: tables.</p>
+</section>
+
+<section class="block" aria-labelledby="source-title">
+<p class="kicker">SOURCE</p>
+<h2 id="source-title">Run it yourself</h2>
+<div class="links">
+<a href="https://github.com/bomberJV/pdf-layout-detector" rel="noopener">Source on GitHub ↗</a>
+<a href="https://github.com/bomberJV/pdf-layout-detector/blob/main/weights/README.md" rel="noopener">The model and its training record ↗</a>
+<a href="https://github.com/bomberJV/pdf-layout-detector#example" rel="noopener">Try it on a CPU ↗</a>
+</div>
+<p class="note">Checkpoint SHA-256: <code id="model-sha"></code></p>
+</section>
+</main>
+<footer><span>Brandon Frank Han-Chween Huang</span><a href="https://github.com/bomberJV/pdf-layout-detector" rel="noopener">Source on GitHub ↗</a></footer>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

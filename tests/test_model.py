@@ -68,6 +68,19 @@ def test_training_smoke(tmp_path):
     _, meta = load_checkpoint(str(out))
     assert meta["arch"] == "ssdlite320_mobilenet_v3_large"
 
+    # The viewer's exporter runs end to end on the same checkpoint.
+    import json
+
+    import export_demo
+
+    data_dir = tmp_path / "web-data"
+    assert export_demo.main(["--checkpoint", str(out), "--output-dir", str(data_dir), "--eval-pages", "3"]) == 0
+    demo = json.loads((data_dir / "demo.json").read_text())
+    assert demo["evaluation"]["pages"] == 3 and demo["pages"][0]["kind"] == "sample"
+    for page in demo["pages"]:
+        assert (data_dir / page["image"]).exists()
+        assert all(d["score"] >= demo["keep_score"] for d in page["detections"])
+
 
 def test_training_refuses_demo_pages(tmp_path):
     import make_samples
