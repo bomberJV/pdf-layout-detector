@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PDF layout detector</title>
-<meta name="description" content="A table detector trained only on synthetic pages, shown on pages it never saw: its real boxes, the true boxes and a score threshold you can move.">
+<title>PDF Table Detection</title>
+<meta name="description" content="Explore how a lightweight detection model locates tables on PDF pages, compare predictions with known table positions, and adjust the confidence threshold.">
 <style>
 :root{--bg:#101710;--panel:#1a2419;--ink:#edf0df;--muted:#a0b397;--lime:#daf57c;--line:#374a30}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
@@ -19,10 +19,10 @@ footer{max-width:1440px;margin:auto;padding:30px 4vw;border-top:1px solid var(--
 <main id="main" class="tables-app">
 <!-- copy:hero -->
 <section class="tables-hero">
-<p class="kicker">DOCUMENT AI / TABLE DETECTION</p>
-<h1>Find the <em>tables.</em></h1>
-<p class="intro">A table detector trained only on pages it generated itself, shown here on pages it never saw.</p>
-<div class="tags"><span>Trained from scratch</span><span>Runs on a CPU</span><span>Held-out pages</span><span>Open source</span></div>
+<p class="kicker">DOCUMENT ANALYSIS / COMPUTER VISION</p>
+<h1>Detecting <em>Tables</em> in PDFs</h1>
+<p class="intro">An open-source table detector trained from scratch on 800 synthetic document pages, capable of processing a page in approximately 0.03 seconds on a CPU.</p>
+<div class="tags"><span>SSDLite</span><span>MobileNetV3</span><span>Synthetic Training Data</span><span>CPU Inference</span></div>
 </section>
 <!-- /copy:hero -->
 
@@ -32,7 +32,7 @@ footer{max-width:1440px;margin:auto;padding:30px 4vw;border-top:1px solid var(--
 <figcaption class="page-meta" id="page-meta"></figcaption>
 </figure>
 <div class="side">
-<h2>Choose a page</h2>
+<h2>Page Selection</h2>
 <div class="page-list" id="page-list" role="group" aria-label="Pages" data-base="./data/"></div>
 <label class="toggle"><input type="checkbox" id="show-truth"> Show the true boxes</label>
 <label class="control" for="threshold">Minimum score <output id="threshold-out" for="threshold">0.25</output></label>
@@ -45,33 +45,29 @@ footer{max-width:1440px;margin:auto;padding:30px 4vw;border-top:1px solid var(--
 </section>
 
 <section class="block" aria-labelledby="results-title">
-<p class="kicker">HELD-OUT TEST PAGES</p>
-<h2 id="results-title">How often it is right</h2>
+<h2 id="results-title">Held-Out Test Results</h2>
 <div class="results-grid" id="result-stats"></div>
 <p class="note" id="result-note"></p>
 <table><thead><tr><th scope="col">TABLE STYLE</th><th scope="col">TABLES</th><th scope="col">FOUND</th></tr></thead><tbody id="style-rows"></tbody></table>
 </section>
 
 <section class="block" aria-labelledby="how-title">
-<p class="kicker">METHOD</p>
-<h2 id="how-title">How it works</h2>
+<h2 id="how-title">Model and Method</h2>
 <ol class="steps">
-<li><span class="kicker">01</span><b>Generate</b>A script draws fictional pages with tables in five styles, and records where every table is.</li>
-<li><span class="kicker">02</span><b>Render</b>Each PDF page becomes a grayscale image at 100 DPI, the same way a document would be read.</li>
-<li><span class="kicker">03</span><b>Detect</b>An SSDLite network with a MobileNetV3 backbone, trained from scratch on 800 pages, draws a box and a score for each table.</li>
-<li><span class="kicker">04</span><b>Check</b>Every box is compared with the recorded table. Pages from training, validation and this test set never overlap.</li>
+<li><span class="kicker">01</span><b>Generate</b>A script generates 800 synthetic training pages with fictional content and known table positions.</li>
+<li><span class="kicker">02</span><b>Train</b>A lightweight SSDLite model with a MobileNetV3 backbone learns to locate tables using only the generated training pages.</li>
+<li><span class="kicker">03</span><b>Evaluate</b>Across 300 held-out synthetic pages, the model detects 324 of 333 tables (97.3%) without falsely identifying any other content as a table at the evaluated threshold.</li>
+<li><span class="kicker">04</span><b>Inspect</b>Explore 12 unseen pages, compare predicted boxes with known table positions, and adjust the confidence threshold to reveal detections below 0.25.</li>
 </ol>
 </section>
 
 <section class="block" aria-labelledby="limits-title">
-<p class="kicker">LIMITS</p>
-<h2 id="limits-title">What it has not seen</h2>
-<p class="note">Every page here is synthetic and born digital. Scans, photographs, rotated pages and tables with no rules or shading have not been tested, so these numbers say nothing about real-world documents yet. It detects one kind of object: tables.</p>
+<h2 id="limits-title">Scope and Limitations</h2>
+<p class="note">Training and evaluation are confined to synthetic, born-digital documents, and detection is limited to tables. Scanned documents, photographs, rotated pages, and tables without lines or shading remain outside the evaluated scope.</p>
 </section>
 
 <section class="block" aria-labelledby="source-title">
-<p class="kicker">SOURCE</p>
-<h2 id="source-title">Run it yourself</h2>
+<h2 id="source-title">Source Code</h2>
 <div class="links">
 <a href="https://github.com/bomberJV/pdf-layout-detector" rel="noopener">Source on GitHub ↗</a>
 <a href="https://github.com/bomberJV/pdf-layout-detector/blob/main/weights/README.md" rel="noopener">The model and its training record ↗</a>
