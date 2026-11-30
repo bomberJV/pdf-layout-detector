@@ -110,6 +110,8 @@ class Checker:
             if lower.endswith(ARCHIVES):
                 self.fail(f"{path}: archive files are not allowed in the public history")
             data = git(self.repo, "cat-file", "blob", sha, binary=True)
+            if lower.endswith((".pth", ".pt")):
+                data = self.checkpoint_text(path, data)
             for email in set(EMAIL.findall(data)):
                 if not self.ok_email(email) and not lower.endswith(IMAGES):
                     self.fail(f"{path}: contains a non-allowed email address")
@@ -123,6 +125,20 @@ class Checker:
             elif lower.endswith(IMAGES):
                 self.check_image(path, data)
         self.notes.append(f"{count} file version(s) scanned")
+
+    def checkpoint_text(self, path, data):
+        """Return the pickled metadata of a PyTorch zip checkpoint.
+
+        Tensor storage is raw floats, so only the pickle is scanned for text.
+        """
+        import zipfile
+
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as zf:
+                return b"".join(zf.read(n) for n in zf.namelist() if n.endswith(".pkl"))
+        except zipfile.BadZipFile:
+            self.fail(f"{path}: not a zip-format PyTorch checkpoint")
+            return b""
 
     def check_pdf(self, path, data):
         from pypdf import PdfReader

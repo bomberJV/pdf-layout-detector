@@ -61,6 +61,12 @@ def test_training_smoke(tmp_path):
     assert train.main(["--train-dir", str(train_dir), "--val-dir", str(val_dir), "--output", str(out),
                        "--epochs", "1", "--batch-size", "2", "--max-steps", "2"]) == 0
     assert out.exists() and (tmp_path / "w" / "smoke.pth.sha256").exists() and (tmp_path / "w" / "smoke.json").exists()
+    # The saved checkpoint must load with the safe (weights_only) loader used by inference.py.
+    from model import load_checkpoint, verify_sidecar
+
+    verify_sidecar(str(out))
+    _, meta = load_checkpoint(str(out))
+    assert meta["arch"] == "ssdlite320_mobilenet_v3_large"
 
 
 def test_training_refuses_demo_pages(tmp_path):

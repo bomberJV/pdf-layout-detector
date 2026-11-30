@@ -184,8 +184,8 @@ def main(argv=None):
                 "best_epoch": epoch, "epochs": args.epochs, "val": metrics,
                 "hyperparameters": {"batch_size": args.batch_size, "lr": args.lr, "weight_decay": args.weight_decay,
                                     "seed": args.seed, "max_steps": args.max_steps},
-                "software": {"python": sys.version.split()[0], "torch": torch.__version__,
-                             "torchvision": torchvision.__version__},
+                "software": {"python": sys.version.split()[0], "torch": str(torch.__version__),
+                             "torchvision": str(torchvision.__version__)},
                 "created_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             }
             digest = save_checkpoint(args.output, model, args.arch, args.init, size, record)

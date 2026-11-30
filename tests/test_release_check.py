@@ -88,3 +88,15 @@ def test_pdf_metadata_email_fails(tmp_path):
     make_repo(tmp_path, NOREPLY, {"doc.pdf": buf.getvalue()})
     code, out = check(tmp_path)
     assert code == 1 and "doc.pdf: PDF metadata contains an email" in out
+
+
+def test_checkpoint_pickle_is_scanned(tmp_path):
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as zf:
+        zf.writestr("m/data.pkl", b"record " + PRIVATE.encode())
+        zf.writestr("m/data/0", bytes(range(256)) * 64)
+    make_repo(tmp_path, NOREPLY, {"weights/m.pth": buf.getvalue()})
+    code, out = check(tmp_path)
+    assert code == 1 and "weights/m.pth: contains a non-allowed email" in out
