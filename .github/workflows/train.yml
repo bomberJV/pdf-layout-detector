@@ -1,0 +1,71 @@
+name: train
+
+# Trains the table detector from scratch on synthetic pages, then runs the
+# documented demo on the held-out sample pages. Started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      train_pages:
+        description: "Synthetic training pages"
+        default: "800"
+      val_pages:
+        description: "Synthetic validation pages"
+        default: "160"
+      epochs:
+        description: "Epochs"
+        default: "40"
+      batch_size:
+        description: "Batch size"
+        default: "8"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      TRAIN_PAGES: ${{ inputs.train_pages }}
+      VAL_PAGES: ${{ inputs.val_pages }}
+      EPOCHS: ${{ inputs.epochs }}
+      BATCH_SIZE: ${{ inputs.batch_size }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install (CPU)
+        run: |
+          python -m pip install -r requirements-torch-cpu.txt
+          python -m pip install -r requirements.txt
+      - name: Generate synthetic pages
+        run: |
+          python make_samples.py --split train --count "$TRAIN_PAGES" --output-dir data/train --render
+          python make_samples.py --split val --count "$VAL_PAGES" --output-dir data/val --render
+      - name: Train
+        run: |
+          python train.py --train-dir data/train --val-dir data/val --output weights/table-detector.pth \
+            --epochs "$EPOCHS" --batch-size "$BATCH_SIZE" --threads "$(nproc)"
+      - name: Demo on the held-out sample pages
+        run: |
+          python inference.py --input samples/table-page.png --checkpoint weights/table-detector.pth --output-dir out
+          python inference.py --input samples/no-table-page.png --checkpoint weights/table-detector.pth --output-dir out
+          python evaluate.py --predictions out --ground-truth samples --report out/evaluation.json --overlay
+      - name: Upload weights and demo output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-weights
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            weights/table-detector.pth
+            weights/table-detector.pth.sha256
+            weights/table-detector.json
+            out/table-page.pred.png
+            out/table-page.compare.png
+            out/table-page.predictions.json
+            out/no-table-page.pred.png
+            out/no-table-page.predictions.json
+            out/evaluation.json
