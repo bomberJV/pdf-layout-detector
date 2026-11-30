@@ -3,9 +3,10 @@
 Finds tables on PDF pages and draws a box around each one. This version
 detects one class, **table**, and runs on a CPU.
 
-> **Status: weights pending.** No trained checkpoint is published yet. Until
-> `weights/table-detector.pth` exists, the example command stops with
-> `checkpoint not found`. See [weights/README.md](weights/README.md).
+![Model output on the held-out sample page](docs/demo/table-page.pred.png)
+
+*The model's prediction on `samples/table-page.png`, a synthetic page it was
+not trained on. The box and score are the model's actual output.*
 
 ## How it works
 
@@ -28,7 +29,9 @@ python -m pip install -r requirements.txt
 ```
 
 `requirements-torch-cpu.txt` installs the CPU-only PyTorch build from the
-PyTorch package index. Everything else is pinned in `requirements.txt`.
+PyTorch package index. Everything else is pinned in `requirements.txt`. The
+checkpoint (9 MB) is in `weights/`, so a clean checkout runs the example
+without a download.
 
 ## Example
 
@@ -75,18 +78,32 @@ these pages with the same drawing, pixels and boxes.
 
 ## Results
 
-None yet. This repository makes no accuracy claim beyond what `evaluate.py`
-reproduces on the committed sample pages with the published checkpoint.
+Every number here is on synthetic, born-digital pages from `make_samples.py`.
+None comes from real-world documents.
+
+| Check | Result | Reproduce |
+| --- | --- | --- |
+| Held-out sample page (`table-page`) | 1 table predicted, score 1.00, IoU 0.958 with the true box | Example commands above, then `evaluate.py` |
+| Table-free sample page (`no-table-page`) | 0 false positives at score threshold 0.25 | Same |
+| Validation set (160 pages, seeds 100000-100159) | Precision 1.000, recall 0.989, F1 0.994 at IoU 0.5; mean best IoU 0.910 | `train.py` record in `weights/table-detector.json` |
+| Speed | About 0.03 s per page on a GitHub-hosted CPU runner, after the model loads | `inference.py` output |
+
+`docs/demo/` holds the overlays and `evaluation.json` from the training run.
+`table-page.compare.png` draws the ground truth (dashed green) and the
+prediction (red) together.
 
 ## Training
 
 The model is trained only on pages from `make_samples.py`. `train.py` refuses
-pages without a generator record and pages that use the demo seeds.
+pages without a generator record and pages that use the demo seeds. The
+published checkpoint came from the `train` workflow (800 training pages, 160
+validation pages, 40 epochs from scratch, about 45 minutes on a GitHub-hosted
+CPU runner). The same steps run locally:
 
 ```bash
-python make_samples.py --split train --count 600 --output-dir data/train --render
-python make_samples.py --split val --count 120 --output-dir data/val --render
-python train.py --train-dir data/train --val-dir data/val --output weights/table-detector.pth
+python make_samples.py --split train --count 800 --output-dir data/train --render
+python make_samples.py --split val --count 160 --output-dir data/val --render
+python train.py --train-dir data/train --val-dir data/val --output weights/table-detector.pth --epochs 40
 ```
 
 `train.py` keeps the epoch with the best validation F1 at IoU 0.5. It saves

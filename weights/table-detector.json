@@ -1,0 +1,50 @@
+{
+  "file": "table-detector.pth",
+  "sha256": "2ee3da53b3d59c9dab44f2680058eabd7a81be07bec3f59410baa1ce8212d2d2",
+  "arch": "ssdlite320_mobilenet_v3_large",
+  "init": "scratch",
+  "image_size": 320,
+  "trained_on": {
+    "generator": "make_samples.py",
+    "generator_version": 1,
+    "train_pages": {
+      "count": 800,
+      "min_seed": 0,
+      "max_seed": 799
+    },
+    "val_pages": {
+      "count": 160,
+      "min_seed": 100000,
+      "max_seed": 100159
+    },
+    "train_dir": "data/train",
+    "val_dir": "data/val"
+  },
+  "best_epoch": 20,
+  "epochs": 40,
+  "val": {
+    "precision": 1.0,
+    "recall": 0.9889,
+    "f1": 0.9944,
+    "mean_best_iou": 0.9097,
+    "true_positives": 178,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "pages": 160,
+    "score_threshold": 0.25,
+    "iou_threshold": 0.5
+  },
+  "hyperparameters": {
+    "batch_size": 8,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "seed": 0,
+    "max_steps": null
+  },
+  "software": {
+    "python": "3.13.18",
+    "torch": "2.6.0+cpu",
+    "torchvision": "0.21.0+cpu"
+  },
+  "created_utc": "2026-11-30T07:31:16Z"
+}

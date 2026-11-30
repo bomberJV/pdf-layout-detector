@@ -1,8 +1,16 @@
 # Weights
 
-**Status: pending.** No checkpoint has been published.
+**Status: published.** `table-detector.pth`, SHA-256 `2ee3da53b3d59c9dab44f2680058eabd7a81be07bec3f59410baa1ce8212d2d2`.
 
-When one is published, this directory holds:
+- **Model:** SSDLite320 with a MobileNetV3-Large backbone, input 320 x 320, classes background and table.
+- **Starting weights:** none (`--init scratch`).
+- **Training data:** 800 synthetic pages (seeds 0-799), validated on 160 (seeds 100000-100159), generator version 1.
+  The demo pages (seeds 300001-300002) were held out.
+- **Training run:** the `train` workflow, run [46371283548](https://github.com/bomberJV/pdf-layout-detector/actions/runs/46371283548),
+  on commit `32d491d`. Best epoch 20 of 40.
+- **License:** MIT, the same as the code ([LICENSE](../LICENSE)).
+
+This directory holds:
 
 | File | Contents |
 | --- | --- |

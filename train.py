@@ -1,8 +1,8 @@
 """Train the table detector on synthetic pages from make_samples.py, on CPU.
 
-    python make_samples.py --split train --count 600 --output-dir data/train --render
-    python make_samples.py --split val --count 120 --output-dir data/val --render
-    python train.py --train-dir data/train --val-dir data/val --output weights/table-detector.pth
+    python make_samples.py --split train --count 800 --output-dir data/train --render
+    python make_samples.py --split val --count 160 --output-dir data/val --render
+    python train.py --train-dir data/train --val-dir data/val --output weights/table-detector.pth --epochs 40
 
 Only pages written by make_samples.py are accepted, the demo pages' seeds are
 refused, and training and validation seeds must not overlap. The best epoch

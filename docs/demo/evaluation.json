@@ -1,0 +1,33 @@
+{
+  "iou_threshold": 0.5,
+  "pages": [
+    {
+      "true_positives": 0,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "best_iou_per_table": [],
+      "prediction_match_iou": [],
+      "page": "no-table-page",
+      "true_tables": 0,
+      "predicted_tables": 0,
+      "score_threshold": 0.25
+    },
+    {
+      "true_positives": 1,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "best_iou_per_table": [
+        0.9577
+      ],
+      "prediction_match_iou": [
+        0.9577
+      ],
+      "page": "table-page",
+      "true_tables": 1,
+      "predicted_tables": 1,
+      "score_threshold": 0.25
+    }
+  ],
+  "missed_tables": 0,
+  "false_positives": 0
+}
