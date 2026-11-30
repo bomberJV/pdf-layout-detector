@@ -6,7 +6,7 @@ Looks at every commit reachable from any ref, every tag, every file in that
 history, and the metadata inside PDFs and images. Fails (exit 1) on:
 
 * author, committer or tagger emails that are not GitHub noreply addresses
-  (or another pattern passed with --allow-email);
+  (a user's or a GitHub bot's), or another pattern passed with --allow-email;
 * email addresses in commit messages or files outside that allow-list;
 * home-directory paths, private-key blocks or common token prefixes in files;
 * PDF document info or XMP metadata containing an email or a local path, and
@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 DEFAULT_ALLOWED_EMAILS = [
-    r"\d+\+[A-Za-z0-9-]+@users\.noreply\.github\.com",
+    r"\d+\+[A-Za-z0-9-]+(\[bot\])?@users\.noreply\.github\.com",
     r"noreply@github\.com",
     r"noreply@anthropic\.com",
 ]

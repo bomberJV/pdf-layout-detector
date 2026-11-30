@@ -100,3 +100,9 @@ def test_checkpoint_pickle_is_scanned(tmp_path):
     make_repo(tmp_path, NOREPLY, {"weights/m.pth": buf.getvalue()})
     code, out = check(tmp_path)
     assert code == 1 and "weights/m.pth: contains a non-allowed email" in out
+
+
+def test_github_bot_noreply_is_allowed(tmp_path):
+    make_repo(tmp_path, "41898282+github-actions[bot]@users.noreply.github.com", {"a.txt": b"x\n"})
+    code, out = check(tmp_path)
+    assert code == 0, out
