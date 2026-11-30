@@ -50,9 +50,11 @@ export function match(predictions, truths, threshold = 0.5) {
   return { tp: taken.size, fp: predictions.length - taken.size, fn: truths.length - taken.size, matched, bestPerTruth };
 }
 
-function pageLabel(page) {
+function pageLabel(page, pages = []) {
   if (page.kind === 'sample') return page.truth.length ? 'Sample: one table' : 'Sample: no table';
-  return LABELS[page.label] || page.label;
+  const label = LABELS[page.label] || page.label;
+  const same = pages.filter(p => p.label === page.label);
+  return same.length > 1 ? `${label} · ${same.indexOf(page) + 1}` : label;
 }
 
 function rect(box, color, dashed) {
@@ -90,7 +92,7 @@ function render(state) {
   if (img.dataset.src !== page.image) {
     img.dataset.src = page.image;
     img.src = state.base + page.image;
-    img.alt = `${pageLabel(page)}: a synthetic page with ${page.truth.length || 'no'} table${page.truth.length === 1 ? '' : 's'}.`;
+    img.alt = `${pageLabel(page, state.pages)}: a synthetic page with ${page.truth.length || 'no'} table${page.truth.length === 1 ? '' : 's'}.`;
   }
   const svg = $('page-boxes');
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -157,7 +159,7 @@ export async function start(base = './data/') {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<img src="${base}${page.image}" alt="" loading="lazy" width="48" height="62"><span>${pageLabel(page)}</span>`;
+    b.innerHTML = `<img src="${base}${page.image}" alt="" loading="lazy" width="48" height="62"><span>${pageLabel(page, data.pages)}</span>`;
     b.addEventListener('click', () => { state.index = i; render(state); });
     list.append(b);
   });

@@ -1,5 +1,6 @@
 /* Viewer styles. Scoped to .tables-app so the page can sit inside another site's stylesheet. */
 .tables-app{--t-bg:var(--bg,#101710);--t-panel:var(--panel,#1a2419);--t-ink:var(--ink,#edf0df);--t-muted:var(--muted,#a0b397);--t-lime:var(--lime,#daf57c);--t-line:var(--line,#374a30);color:var(--t-ink)}
+.tables-app .breadcrumb{margin:0 0 22px;font:11px/1.6 ui-monospace,monospace;letter-spacing:.5px}.tables-app .breadcrumb a{color:var(--t-muted);text-decoration:none}.tables-app .breadcrumb a:hover{color:var(--t-lime)}
 .tables-app .tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .tables-app .tags span{border:1px solid var(--t-line);border-radius:999px;padding:5px 12px;font:11px/1.4 ui-monospace,monospace;letter-spacing:.5px;color:var(--t-muted)}
 .tables-app .explorer{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin:34px 0 10px}
@@ -15,7 +16,7 @@
 .tables-app .page-list button[aria-pressed=true]{background:var(--t-lime);border-color:var(--t-lime);color:#182213}
 .tables-app .control{display:block;margin:14px 0 6px;font-size:13px;color:var(--t-ink)}
 .tables-app .control output{float:right;font-family:ui-monospace,monospace;color:var(--t-lime)}
-.tables-app input[type=range]{width:100%;accent-color:var(--t-lime);padding:0;border:0;background:none}
+.tables-app input[type=range]{width:100%;margin:6px 0;accent-color:var(--t-lime);padding:0;border:0;background:none}
 .tables-app .toggle{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13px;cursor:pointer}
 .tables-app .toggle input{width:18px;height:18px;accent-color:var(--t-lime);padding:0}
 .tables-app .legend{display:flex;flex-wrap:wrap;gap:14px;font:11px/1.6 ui-monospace,monospace;color:var(--t-muted);margin:6px 0 0}
@@ -43,3 +44,5 @@
 .tables-app code{font:12px ui-monospace,monospace;color:var(--t-ink);word-break:break-all}
 @media(max-width:900px){.tables-app .explorer{grid-template-columns:1fr}.tables-app .page-frame{width:100%}.tables-app .steps{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.tables-app .page-stage{padding:8px}.tables-app .results-grid{grid-template-columns:1fr}.tables-app .steps{grid-template-columns:1fr}.tables-app .page-list{grid-template-columns:1fr 1fr}.tables-app .result strong{font-size:36px}}
+/* Site page only: the skip link stays off screen until it has focus. */
+.skip{position:absolute;left:-9999px}.skip:focus{left:20px;top:15px;z-index:50;background:var(--lime,#daf57c);color:var(--bg,#101710);padding:12px}
