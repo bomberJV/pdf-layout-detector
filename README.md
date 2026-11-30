@@ -85,12 +85,27 @@ None comes from real-world documents.
 | --- | --- | --- |
 | Held-out sample page (`table-page`) | 1 table predicted, score 1.00, IoU 0.958 with the true box | Example commands above, then `evaluate.py` |
 | Table-free sample page (`no-table-page`) | 0 false positives at score threshold 0.25 | Same |
+| Test set (300 held-out pages, seeds 200000-200299; 333 tables, 39 table-free pages) | Precision 1.000, recall 0.973 (324 of 333 tables found, 0 false positives) at score threshold 0.25 and IoU 0.5; mean best IoU 0.900 | `export_demo.py`, export-demo run [46379664182](https://github.com/bomberJV/pdf-layout-detector/actions/runs/46379664182) |
 | Validation set (160 pages, seeds 100000-100159) | Precision 1.000, recall 0.989, F1 0.994 at IoU 0.5; mean best IoU 0.910 | `train.py` record in `weights/table-detector.json` |
 | Speed | About 0.03 s per page on a GitHub-hosted CPU runner, after the model loads | `inference.py` output |
+
+The viewer shows three of the nine missed test tables. Each is a small table
+that the model boxed with a score below 0.25; at a threshold of 0.05 it is found.
 
 `docs/demo/` holds the overlays and `evaluation.json` from the training run.
 `table-page.compare.png` draws the ground truth (dashed green) and the
 prediction (red) together.
+
+## Browser viewer
+
+`web/` shows the model's recorded predictions on held-out pages, with the true
+boxes and a score threshold you can move. Nothing runs a model in the browser:
+`export_demo.py` runs the checkpoint on the test split and writes `web/data/`.
+
+```bash
+python export_demo.py --checkpoint weights/table-detector.pth --output-dir web/data
+python -m http.server --directory web 8000      # then open http://localhost:8000
+```
 
 ## Training
 
